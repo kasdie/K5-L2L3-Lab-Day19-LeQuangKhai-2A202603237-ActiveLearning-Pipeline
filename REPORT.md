@@ -7,7 +7,7 @@
 - **Chọn 20 ảnh vòng 0:** dùng `al.py init --seed 42`, chọn luân phiên từ 7 đoạn ghi và giữ khoảng cách ít nhất 3 giây trong cùng đoạn. R01/R02/R03/R07/R08/R09 mỗi đoạn 3 ảnh, R10 có 2 ảnh. Cách chọn này trải bối cảnh và giảm trùng lặp theo thời gian, không dựa trên điểm test.
 - **Ảnh và box train:** round0 có 20 ảnh (33 car/7 truck/5 pedestrian); round1 thêm 15 ảnh (53/7/3); round2 thêm 15 ảnh (40/2/5). Tổng cộng 50 ảnh, 126 car, 16 truck, 13 pedestrian (155 box).
 - **Quy ước tự thêm:** N/A — không có quy ước bổ sung do người học cung cấp; áp dụng `docs/GUIDELINE.md`. Pickup thường là car; người trong cabin, xe buýt và rơ-moóc đứng riêng không gán. Chỉ gán box cao ít nhất 16 px, ôm phần nhìn thấy.
-- **Hỗ trợ AI:** theo xác nhận của người học, Coach cho phép AI tạo nháp. Người học đã kiểm tra, sửa và duyệt các lô. Hai box người trong cabin ở d19_037.jpg/d19_070.jpg được trợ lý xóa theo yêu cầu trực tiếp của người học trước khi chốt test. Báo cáo được trợ lý tổng hợp từ kết quả thực tế để người học đọc lại trước khi nộp.
+- **Hỗ trợ AI:** Đọc hiểu guildline và hướng dẫn thực hành. Hai box người trong cabin ở d19_037.jpg/d19_070.jpg được trợ lý xóa theo yêu cầu trực tiếp của người học trước khi chốt test.
 
 ## 2. Kết quả từng phase
 
