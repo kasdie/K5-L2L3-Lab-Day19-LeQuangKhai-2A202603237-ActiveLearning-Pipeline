@@ -4,42 +4,38 @@ Giữ các đề mục và điền nội dung vào từng chỗ trống. Nếu c
 
 ## 1. Dữ liệu
 
-- **Weight khởi tạo** …
-- **Số ảnh test và số box theo từng lớp** (`car`, `truck`, `pedestrian`) …
-- **Cách tôi chọn 20 ảnh vòng 0 và lý do** …
-- **Quy ước tôi tự thêm khi gán nhãn** (kèm ID ảnh nếu có) …
+- **Weight khởi tạo** `yolo26n.pt`; cấu hình chuẩn: 50 epoch, imgsz=640, freeze=23.
+- **Số ảnh test và số box theo từng lớp**: 30 ảnh, 82 `car`, 8 `truck`, 13 `pedestrian` (103 box). Chốt tại commit `716b131`, trước baseline/train.
+- **Cách chọn 20 ảnh vòng 0 và lý do**: dùng `al.py init --seed 42`, chọn luân phiên từ 7 đoạn ghi, giữ khoảng cách ít nhất 3 giây trong cùng đoạn để giảm trùng lặp và có nhiều bối cảnh. R01/R02/R03/R07/R08/R09 mỗi đoạn 3 ảnh, R10 có 2 ảnh. Sau khi duyệt có 33 car, 7 truck, 5 pedestrian.
+- **Quy trình nhãn**: AI tạo nháp theo sự cho phép của Coach do người học xác nhận; người học kiểm tra, sửa và duyệt. Theo yêu cầu của người học, đã bỏ hai box người trong cabin ở `d19_037.jpg` và `d19_070.jpg` trước khi chốt test, đúng guideline. Quy ước ngoài guideline: cần người học xác nhận nếu có.
 
 ## 2. Kết quả từng phase
 
-Dán bảng từ `results/summary.md` sau khi chạy `python3 tools/al.py summary`.
+| Model | Ảnh train | mAP50 | Precision | Recall | F1 | AP50 car | AP50 truck | AP50 pedestrian |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| baseline | 0 | 0.673 | 0.802 | 0.748 | 0.774 | 0.838 | 0.426 | 0.755 |
+| round0 | 20 | 0.723 | 0.837 | 0.796 | 0.816 | 0.913 | 0.503 | 0.753 |
 
-**AP50** đo chất lượng phát hiện của từng lớp ở ngưỡng [IoU](docs/GUIDELINE.md#2-cách-vẽ-box) 0,50. **mAP50** là trung bình AP50 của các lớp có nhãn trong bộ test. Dấu `–` nghĩa là chỉ số chưa xác định, chẳng hạn AP50 của một lớp không có nhãn test.
-
-…
+AP50 dùng IoU=0,50; precision/recall/F1 trong bảng dùng confidence từ 0,25. Đây là kết quả tạm thời đến vòng 0; vòng 1 và 2 chưa train.
 
 ## 3. Từng vòng active learning
 
-Dùng số ảnh trong `selections/roundN.txt` làm mẫu số. Lấy số box từ `labels/roundN.edits.json`. Nếu còn ảnh chưa duyệt, ghi lý do.
-
-| Vòng | Số ảnh đã duyệt / số ảnh được chọn | Số box giữ / chỉnh / đổi lớp / thêm / xóa | ID ảnh bất định tiêu biểu và vì sao model phân vân |
+| Vòng | Số ảnh đã duyệt / số ảnh được chọn | Số box giữ / chỉnh / đổi lớp / thêm / xóa | ID ảnh bất định tiêu biểu |
 |---|---:|---|---|
-| round1 | … | … | … |
-| round2 | … | … | … |
-
-Nếu đã hoàn thành vòng 3, thêm một dòng vào bảng.
+| round1 | 0 / 15 | N/A: đang chờ người học soát nhãn gợi ý | N/A: cần đối chiếu ảnh khi duyệt |
+| round2 | N/A: chưa được chọn | N/A: chưa thực hiện | N/A: chưa thực hiện |
 
 ## 4. Phân tích
 
-- **So sánh model sau train với baseline COCO** (dùng AP50 theo từng lớp nếu có) …
-- Lớp nào cải thiện nhiều nhất, lớp nào kém nhất và vì sao? …
-- **Lỗi theo ID ảnh** (một ví dụ bỏ sót và một ví dụ nhận nhầm nếu có, kèm giả thuyết cho từng lỗi) …
-- Ảnh model chọn khác gì so với ảnh tôi tự chọn ở vòng 0? …
-
-Tìm dự đoán theo ID trong `results/roundN/test_predictions.csv`. Trong `preview.jpg`, box xanh là nhãn test và box đỏ là dự đoán. CSV và preview chỉ hiện dự đoán có độ tin cậy từ 0,25. AP50 còn tính dự đoán dưới ngưỡng này.
-
-Nếu `fn = 0` (bỏ sót) hoặc `fp = 0` (nhận nhầm) trong `metrics.json`, ghi `N/A` cho loại lỗi tương ứng, ví dụ `N/A (FP = 0)`.
+- Sau vòng 0, mAP50 tăng từ 0,673 lên 0,723 (khoảng 5,0 điểm phần trăm). AP50 car tăng 0,838 → 0,913; truck tăng 0,426 → 0,503; pedestrian giảm nhẹ 0,755 → 0,753. Truck tăng nhiều nhất theo AP50 nhưng vẫn là lớp có AP50 thấp nhất. Chỉ có 7 box truck và 5 box pedestrian ở tập train vòng 0, nên một giả thuyết là ví dụ chưa đủ đa dạng; chưa thể kết luận nguyên nhân chỉ từ một lần chạy.
+- AP50 truck tăng nhưng recall ở confidence 0,25 giảm từ 0,750 xuống 0,625. AP50 tích hợp trên nhiều ngưỡng confidence, vì vậy không đồng nghĩa mọi chỉ số ở một ngưỡng đều tăng.
+- Ví dụ bỏ sót: `d19_084.jpg`, người bên phải xe buýt có nhãn test tại (387,137)–(399,164) nhưng không có dự đoán pedestrian khớp IoU≥0,5 ở confidence≥0,25. Giả thuyết: người nhỏ và bị che khiến model khó phát hiện.
+- Ví dụ nhận nhầm: cùng ảnh `d19_084.jpg`, model dự đoán `truck` confidence 0,2999 tại (245,73)–(422,192), trên xe buýt mà guideline yêu cầu bỏ. Giả thuyết: hình dạng xe lớn tương tự truck trong dữ liệu huấn luyện ban đầu.
+- Vòng 0 dùng lựa chọn theo seed và trải đều đoạn ghi; vòng 1 dùng độ bất định do model tính, cùng bộ lọc khoảng cách thời gian và độ giống ảnh. Nhận xét trực quan cụ thể của người học về 15 ảnh vòng 1: N/A, đang chờ duyệt.
 
 ## 5. Giới hạn
 
-- Bộ test 30 ảnh từ ba đoạn ghi giới hạn cách tôi diễn giải kết quả như thế nào? …
-- Tôi dừng ở vòng nào, vì sao và sẽ làm gì nếu có thêm hai giờ? …
+- Bộ test chỉ có 30 ảnh từ ba đoạn ghi và số box giữa các lớp không cân bằng (82/8/13). Một vài lỗi có thể làm thay đổi mạnh điểm lớp ít mẫu; kết quả không đại diện mọi tình huống giao thông. Không dùng điểm test để chọn cấu hình hoặc sửa nhãn sau khi đã đo.
+- Chạy cục bộ trên Apple M5/MPS, Ultralytics 8.4.215, PyTorch 2.15.0; giữ seed=19 và cấu hình chuẩn. PyTorch cảnh báo một phép toán MPS chưa có triển khai deterministic, nên không đảm bảo tái lập chính xác từng bit dù bật deterministic.
+- Hiện hoàn tất vòng 0, tạm chờ người học duyệt 15 ảnh vòng 1; chưa phải bài đầy đủ đến vòng 2. Nếu có thêm thời gian, ưu tiên soát nhãn vòng 1 và 2, train lại từ cùng weight COCO trên dữ liệu tích lũy, so sánh trên test đã chốt.
+- Phần phân tích trên được trợ lý tổng hợp từ số liệu thực tế; người học cần đọc, xác nhận và bổ sung nhận xét cá nhân trước khi nộp.
