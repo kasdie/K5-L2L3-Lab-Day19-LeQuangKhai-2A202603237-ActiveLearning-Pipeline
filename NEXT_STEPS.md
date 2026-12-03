@@ -1,11 +1,11 @@
-# Tiếp tục bài lab
+# Trạng thái bài lab
 
-Đã chốt test tại commit 716b131. Hoàn tất baseline và round0/round1, mỗi vòng train 50 epoch trên Apple M5/MPS từ yolo26n.pt. mAP50 lần lượt: 0,673 / 0,723 / 0,711. Model cuối hiện là bản sao round1, sẽ thay bằng round2 sau khi hoàn tất.
+Đã hoàn tất test 30 ảnh, round0 20 ảnh, round1/round2 mỗi vòng 15 ảnh; train đủ 50 epoch mỗi vòng. Baseline/round0/round1/round2 có mAP50 lần lượt 0,673 / 0,723 / 0,711 / 0,758. Model cuối là bản sao round2. Kết quả gốc, ZIP và model từng vòng giữ trong máy; repo chỉ theo dõi models/final.pt.
 
-## Bạn cần làm
+## Trước khi nộp LMS
 
-1. Mở `out/label/round2.html` trong Chrome.
-2. Rà 15 ảnh, sửa lớp/cạnh box, thêm vật sót, bỏ box thừa và đối tượng không thuộc guideline. Không gán người trong cabin; chỉ giữ vật cao ít nhất 16 px.
-3. Đánh dấu Đã duyệt từng ảnh, bấm Tải XML và lưu `round2.xml` vào Downloads. Báo Codex khi đã tải.
+1. Đọc REPORT.md và xác nhận nội dung phản ánh đúng cách bạn đã làm.
+2. Đối chiếu tên repo với mẫu trong SUBMISSION.md hoặc yêu cầu riêng của Coach. Repo hiện dùng tên người học cung cấp từ đầu phiên; chưa đổi tên.
+3. Mở repo public trong cửa sổ ẩn danh, kiểm tra commit cuối; nộp URL repo lên LMS và xác nhận LMS ghi nhận. Trợ lý chưa thao tác trên LMS.
 
-Codex sẽ import, ghi thống kê chỉnh sửa, commit/push, train round2, tổng hợp báo cáo và chạy kiểm tra bài đầy đủ. Không sửa bộ test đã chốt. Người học cần xác nhận nhận xét cá nhân trong REPORT.md và nộp URL repo lên LMS.
+Không sửa test sau khi đã thấy kết quả. Round3 là tự chọn; đã giữ selections/round3.txt và prelabels/round3.xml nhưng chưa duyệt/train.
